@@ -20,6 +20,7 @@
 */
 
 #include "sharedstate.h"
+#include "crypto/snra.h"
 
 #include "util.h"
 #include "filesystem.h"
@@ -126,7 +127,16 @@ struct SharedStatePrivate
 		if (gl.ReleaseShaderCompiler)
 			gl.ReleaseShaderCompiler();
 
-		std::string archPath = config.execName + gameArchExt();
+		/* Sénarium: an SNRA archive next to the executable takes
+		 * precedence over the stock RGSS archive. */
+		std::string archPath = config.execName + "." SNRA_EXT;
+		{
+			FILE *snra = fopen(archPath.c_str(), "rb");
+			if (snra)
+				fclose(snra);
+			else
+				archPath = config.execName + gameArchExt();
+		}
 
 		for (size_t i = 0; i < config.patches.size(); ++i)
 			fileSystem.addPath(config.patches[i].c_str());

@@ -1245,6 +1245,7 @@ main_source = files(
     'audio/vorbissource.cpp',
 
     'crypto/rgssad.cpp',
+    'crypto/snra.cpp',
 
     'display/autotiles.cpp',
     'display/autotilesvx.cpp',

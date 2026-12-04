@@ -31,7 +31,7 @@ jobs:
         shell: bash
         env:
           SNRA_KEY: ${{ secrets.SNRA_KEY }}
-        run: python3 scripts/snra_keyfile.py src/crypto/snra_key.h
+        run: python3 tools/snra_keyfile.py src/crypto/snra_key.h
 
       - name: Restore from cache
         if: false

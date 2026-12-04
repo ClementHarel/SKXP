@@ -29,9 +29,9 @@ with open(out, "w", newline="\n") as f:
 
 #include <stdint.h>
 
-static const uint8_t SNRA_KEY_OBF[32] = {{
+static const volatile uint8_t SNRA_KEY_OBF[32] = {{
 \t{arr(obf)} }};
-static const uint8_t SNRA_KEY_MASK[32] = {{
+static const volatile uint8_t SNRA_KEY_MASK[32] = {{
 \t{arr(mask)} }};
 
 #endif /* SNRA_KEY_H */

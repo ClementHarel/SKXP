@@ -84,12 +84,18 @@ static void chachaBlock(const uint32_t key[8], const uint8_t nonce[12], uint32_t
 
 static void snraKey(uint32_t key[8])
 {
-	uint8_t raw[32];
+	/* Read both halves through volatile pointers: otherwise the compiler
+	 * folds OBF ^ MASK at build time and stores the raw key in the binary. */
+	const volatile uint8_t *obf  = SNRA_KEY_OBF;
+	const volatile uint8_t *mask = SNRA_KEY_MASK;
+	volatile uint8_t raw[32];
 	for (int i = 0; i < 32; ++i)
-		raw[i] = SNRA_KEY_OBF[i] ^ SNRA_KEY_MASK[i];
+		raw[i] = obf[i] ^ mask[i];
 	for (int i = 0; i < 8; ++i)
-		key[i] = load32(raw + 4 * i);
-	memset(raw, 0, sizeof(raw));
+		key[i] = (uint32_t)raw[4*i] | ((uint32_t)raw[4*i+1] << 8) |
+		         ((uint32_t)raw[4*i+2] << 16) | ((uint32_t)raw[4*i+3] << 24);
+	for (int i = 0; i < 32; ++i)
+		raw[i] = 0;
 }
 
 static void snraNonce(const uint8_t salt[4], uint64_t index, uint8_t nonce[12])

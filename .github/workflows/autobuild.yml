@@ -1,12 +1,6 @@
-name: Automatic Build
+name: Automatic Build (upstream, manual only on this fork)
 
 on:
-  push:
-    branches: ['dev', 'autobuild']
-    paths-ignore: ['*.md', '*.json', '*.png']
-  pull_request:
-    branches: ['dev', 'autobuild']
-    paths-ignore: ['*.md', '*.json', '*.png']
   workflow_dispatch:
 
 jobs:

@@ -105,21 +105,39 @@ static void snraNonce(const uint8_t salt[4], uint64_t index, uint8_t nonce[12])
 		nonce[4 + i] = (index >> (8 * i)) & 0xFF;
 }
 
-/* Decrypt buf[0..len) that sits at byte offset `pos` of the payload. */
+/* Decrypt buf[0..len) that sits at byte offset `pos` of the payload.
+ * Works one 64-byte keystream block at a time (whole blocks are XORed as
+ * 64-bit words, which the compiler vectorizes). */
 static void snraCrypt(const uint32_t key[8], const uint8_t nonce[12], uint64_t pos, uint8_t *buf, uint64_t len)
 {
 	uint8_t ks[64];
-	uint64_t blk = (uint64_t)-1;
 
-	for (uint64_t i = 0; i < len; ++i)
+	while (len > 0)
 	{
-		uint64_t p = pos + i;
-		if (p / 64 != blk)
+		uint64_t blk  = pos / 64;
+		uint32_t skip = (uint32_t)(pos % 64);
+		uint32_t n    = (uint32_t)std::min<uint64_t>(64 - skip, len);
+
+		chachaBlock(key, nonce, (uint32_t)blk, ks);
+
+		if (skip == 0 && n == 64)
 		{
-			blk = p / 64;
-			chachaBlock(key, nonce, (uint32_t)blk, ks);
+			uint64_t w[8], k[8];
+			memcpy(w, buf, 64);
+			memcpy(k, ks, 64);
+			for (int i = 0; i < 8; ++i)
+				w[i] ^= k[i];
+			memcpy(buf, w, 64);
 		}
-		buf[i] ^= ks[p % 64];
+		else
+		{
+			for (uint32_t i = 0; i < n; ++i)
+				buf[i] ^= ks[skip + i];
+		}
+
+		buf += n;
+		pos += n;
+		len -= n;
 	}
 }
 
@@ -151,8 +169,8 @@ struct SNRA_entryHandle
 	uint64_t currentOffset;
 	PHYSFS_Io *io;
 
-	SNRA_entryHandle(const SNRA_entryData &data, const SNRA_archiveData *arch)
-	    : data(data), arch(arch), currentOffset(0)
+	SNRA_entryHandle(const SNRA_entryData &d, const SNRA_archiveData *a)
+	    : data(d), arch(a), currentOffset(0)
 	{
 		io = arch->archiveIo->duplicate(arch->archiveIo);
 	}

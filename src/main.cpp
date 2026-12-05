@@ -98,7 +98,10 @@ static void showInitError(const std::string &msg);
 
 static void mkxp_setenv(const char *key, const char *value) {
 #ifdef _WIN32
+  // SKXP: SetEnvironmentVariableA alone is invisible to the CRT getenv() used below
+  // (so "renderer": 2 never disabled ANGLE); keep both environments in sync.
   SetEnvironmentVariableA(key, value);
+  _putenv_s(key, value != nullptr ? value : "");
 #else
   if (value != nullptr) {
     setenv(key, value, true);
@@ -545,8 +548,20 @@ int main(int argc, char *argv[]) {
 #endif // MKXPZ_HAVE_ANGLE
 
     if (win == nullptr && (win = initVideo(conf)) == nullptr) {
-      showInitError(std::string("Error creating window: ") + SDL_GetError());
-      return 0;
+#ifdef MKXPZ_HAVE_ANGLE
+      // SKXP: native OpenGL requested but unavailable on this machine: fall back to ANGLE.
+      if (!mkxp_use_angle) {
+        mkxp_use_angle = true;
+        mkxp_setenv("ANGLE_DEFAULT_PLATFORM", nullptr);
+        SDL_SetHintWithPriority(SDL_HINT_OPENGL_ES_DRIVER, "1", SDL_HINT_OVERRIDE);
+        win = initVideo(conf);
+      }
+      if (win == nullptr)
+#endif // MKXPZ_HAVE_ANGLE
+      {
+        showInitError(std::string("Error creating window: ") + SDL_GetError());
+        return 0;
+      }
     }
 
     if (!EventThread::allocUserEvents()) {

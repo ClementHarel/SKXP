@@ -574,7 +574,7 @@ public:
         GLMeta::blitEnd();
         glState.scissorTest.pop();
         
-        pp.bind();
+        pp.startRender(); /* = bind(), public */
         glState.viewport.set(IntRect(0, 0, geometry.rect.w, geometry.rect.h));
         
         shader->drawViewport(tmp, r);

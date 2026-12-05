@@ -19,7 +19,11 @@
 #include "sharedstate.h"
 #include "shader.h"
 
-#include "common.h.xxd"
+// défini dans gl/shader.cpp (common.h.xxd n'est inclus qu'une fois, sinon double définition au lien)
+#include <stddef.h>
+#include <stdint.h>
+extern const uint8_t mkxp_shader_common_h[];
+extern const size_t mkxp_shader_common_h_len;
 
 #include <cstring>
 

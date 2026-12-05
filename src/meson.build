@@ -1254,6 +1254,7 @@ main_source = files(
     'display/graphics.cpp',
     'display/plane.cpp',
     'display/sprite.cpp',
+    'display/customshader.cpp',
     'display/tilemap.cpp',
     'display/tilemapvx.cpp',
     'display/viewport.cpp',

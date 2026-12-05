@@ -35,6 +35,8 @@ struct Rect;
 
 struct SpritePrivate;
 
+class CustomShader;
+
 class Sprite : public ViewportElement, public Flashable, public Disposable
 {
 public:
@@ -77,6 +79,10 @@ public:
 	DECL_ATTR( WavePhase,   float   )
 
 	void initDynAttribs();
+
+	/* Senarium fork: custom fragment shader (nullptr = normal drawing) */
+	void setCustomShader(CustomShader *shader);
+	CustomShader *getCustomShader() const;
 
 private:
 	SpritePrivate *p;

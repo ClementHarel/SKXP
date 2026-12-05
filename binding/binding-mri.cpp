@@ -96,6 +96,7 @@ void tilemapVXBindingInit();
 void inputBindingInit();
 void audioBindingInit();
 void graphicsBindingInit();
+void shaderBindingInit();
 
 void fileIntBindingInit();
 
@@ -181,6 +182,7 @@ static void mriBindingInit() {
     inputBindingInit();
     audioBindingInit();
     graphicsBindingInit();
+    shaderBindingInit();
     
     fileIntBindingInit();
     

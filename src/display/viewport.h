@@ -47,7 +47,13 @@ public:
 
 	void initDynAttribs();
 
+	/* Senarium fork: custom fragment shader over this viewport (nullptr = off) */
+	void setCustomShader(CustomShader *shader);
+	CustomShader *getCustomShader() const;
+
 private:
+	CustomShader *customShader;
+
 	void initViewport(int x, int y, int width, int height);
 	void geometryChanged();
 

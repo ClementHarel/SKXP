@@ -20,6 +20,7 @@
  */
 
 #include "graphics.h"
+#include "customshader.h"
 
 #include "alstream.h"
 #include "audio.h"
@@ -552,6 +553,31 @@ public:
             
             brightnessQuad.draw();
         }
+    }
+    
+    /* Senarium fork: copy the viewport region out of the frame being built,
+     * then draw it back through the user's shader (blending off). */
+    void requestViewportShader(CustomShader *shader, const IntRect &vr) {
+        int x0 = std::max(vr.x, 0), y0 = std::max(vr.y, 0);
+        int x1 = std::min(vr.x + vr.w, geometry.rect.w);
+        int y1 = std::min(vr.y + vr.h, geometry.rect.h);
+        if (x1 <= x0 || y1 <= y0)
+            return;
+        IntRect r(x0, y0, x1 - x0, y1 - y0);
+        
+        TEXFBO &tmp = shader->scratch(r.w, r.h);
+        
+        glState.scissorTest.pushSet(false);
+        GLMeta::blitBegin(tmp);
+        GLMeta::blitSource(pp.frontBuffer());
+        GLMeta::blitRectangle(r, Vec2i());
+        GLMeta::blitEnd();
+        glState.scissorTest.pop();
+        
+        pp.bind();
+        glState.viewport.set(IntRect(0, 0, geometry.rect.w, geometry.rect.h));
+        
+        shader->drawViewport(tmp, r);
     }
     
     void requestViewportRender(const Vec4 &c, const Vec4 &f, const Vec4 &t) {

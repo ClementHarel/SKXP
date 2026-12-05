@@ -20,6 +20,7 @@
  */
 
 #include "sprite.h"
+#include "customshader.h"
 
 #include "sharedstate.h"
 #include "bitmap.h"
@@ -123,6 +124,8 @@ struct SpritePrivate
     
     sigslot::connection prepareCon;
     
+    CustomShader *customShader;
+    
     SpritePrivate()
     : bitmap(0),
     realBitmap(0),
@@ -147,7 +150,8 @@ struct SpritePrivate
     invert(false),
     isVisible(false),
     color(&tmp.color),
-    tone(&tmp.tone)
+    tone(&tmp.tone),
+    customShader(0)
     
     {
         updateSrcRectCon();
@@ -950,6 +954,22 @@ void Sprite::draw()
     if (emptyFlashFlag)
         return;
     
+    if (p->customShader && p->customShader->isUsable())
+    {
+        CustomProgram &prog = p->customShader->bindSprite(p->trans.getMatrix(), p->opacity.norm,
+                                                          Vec2i(p->bitmap->width(), p->bitmap->height()),
+                                                          p->srcRect);
+        glState.blendMode.pushSet(p->blendType);
+        p->bitmap->bindTex(prog, false);
+        TEX::setSmooth(false);
+        if (p->wave.active)
+            p->wave.qArray.draw();
+        else
+            p->quad.draw();
+        glState.blendMode.pop();
+        return;
+    }
+    
     ShaderBase *base;
     
     bool renderEffect = p->color->hasEffect() ||
@@ -1136,6 +1156,17 @@ void Sprite::draw()
     TEX::setSmooth(false);
 
     glState.blendMode.pop();
+}
+
+void Sprite::setCustomShader(CustomShader *shader)
+{
+    guardDisposed();
+    p->customShader = shader;
+}
+
+CustomShader *Sprite::getCustomShader() const
+{
+    return p ? p->customShader : 0;
 }
 
 void Sprite::onGeometryChange(const Scene::Geometry &geo)

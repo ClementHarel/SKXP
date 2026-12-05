@@ -29,6 +29,7 @@
 
 class SceneElement;
 class Viewport;
+class CustomShader;
 class WindowVX;
 class Window;
 struct ScanRow;
@@ -58,6 +59,9 @@ public:
 	virtual void requestViewportRender(const Vec4& /* color */,
 	                                   const Vec4& /* flash */,
 	                                   const Vec4& /* tone */) {}
+	/* Senarium fork: run a custom shader over a viewport's region */
+	virtual void requestViewportShader(CustomShader * /* shader */,
+	                                   const IntRect & /* rect */) {}
 
 	const Geometry &getGeometry() const { return geometry; }
 

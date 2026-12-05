@@ -20,6 +20,7 @@
 */
 
 #include "viewport.h"
+#include "customshader.h"
 
 #include "sharedstate.h"
 #include "etc.h"
@@ -123,6 +124,7 @@ Viewport::Viewport()
 
 void Viewport::initViewport(int x, int y, int width, int height)
 {
+	customShader = 0;
 	p = new ViewportPrivate(x, y, width, height, this);
 
 	/* Set our own geometry */
@@ -199,6 +201,10 @@ void Viewport::composite()
 
 	Scene::composite();
 
+	/* Senarium fork: custom shader over everything this viewport drew */
+	if (customShader && customShader->isUsable() && p->isOnScreen && !p->rect->isEmpty())
+		scene->requestViewportShader(customShader, p->rect->toIntRect());
+
 	/* If any effects are visible, request parent Scene to
 	 * render them. */
 	if (renderEffect)
@@ -266,4 +272,15 @@ void ViewportElement::viewportElementDisposal()
 ViewportElement::~ViewportElement()
 {
 	viewportDispCon.disconnect();
+}
+
+void Viewport::setCustomShader(CustomShader *shader)
+{
+	guardDisposed();
+	customShader = shader;
+}
+
+CustomShader *Viewport::getCustomShader() const
+{
+	return customShader;
 }

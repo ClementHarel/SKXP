@@ -39,6 +39,7 @@ DECL_TYPE(Tilemap);
 DECL_TYPE(Window);
 
 DECL_TYPE(MiniFFI);
+DECL_TYPE(CustomShader);
 
 #else
 #define TableType "Table"

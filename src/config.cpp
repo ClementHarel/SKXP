@@ -346,6 +346,21 @@ try { exp } catch (...) {}
     SE.sourceCount = clamp(SE.sourceCount, 1, 64);
     BGM.trackCount = clamp(BGM.trackCount, 1, 16);
     
+    /* Sénarium: in the encrypted beta build (Game.snra next to the exe) the
+     * editor's "debug"/"test" argument is ignored ($DEBUG stays false, no
+     * debug console), and F12 reset / F1 settings stay off whatever the
+     * plain-text mkxp.json says (pre-beta findings P3-C4-006, P3-C4-007,
+     * P3-C2-001). */
+    {
+        std::string snraPath = execName + ".snra";
+        if (FILE *snra = fopen(snraPath.c_str(), "rb")) {
+            fclose(snra);
+            editor.debug = false;
+            enableReset = false;
+            enableSettings = false;
+        }
+    }
+    
     // Determine whether to open a console window on... Windows
     winConsole = getEnvironmentBool("MKXPZ_WINDOWS_CONSOLE", editor.debug);
     

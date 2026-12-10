@@ -1,3 +1,4 @@
+#pragma code_page(65001)
 #include <windows.h>
 #include <winuser.h>
 #include "resource.h"
@@ -6,17 +7,20 @@ IDI_APPICON ICON "icon.ico"
 IDI_MANIFEST RT_MANIFEST "mkxpz.manifest"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION    2,4,2,0
-PRODUCTVERSION 2,4,2,0
+FILEVERSION    0,3,0,0
+PRODUCTVERSION 0,3,0,0
 {
 BLOCK "StringFileInfo"
 {
 BLOCK "040904b0"
 {
-VALUE "FileVersion",        "2.4.2\0"
-VALUE "OriginalFilename",   "mkxp-z.exe\0"
-VALUE "ProductName",        "mkxp-z\0"
-VALUE "ProductVersion",     "2.4.2\0"
+VALUE "FileDescription",    "Sénarium\0"
+VALUE "FileVersion",        "0.3\0"
+VALUE "InternalName",       "Game\0"
+VALUE "OriginalFilename",   "Game.exe\0"
+VALUE "ProductName",        "Sénarium\0"
+VALUE "ProductVersion",     "0.3\0"
+VALUE "Comments",           "Engine: SKXP, a modified build of mkxp-z (GPL) - github.com/ClementHarel/SKXP\0"
 }
 }
 BLOCK "VarFileInfo"

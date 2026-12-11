@@ -365,19 +365,30 @@ struct CacheEnumData {
 
   CacheEnumData(FileSystemPrivate *p) : p(p) {
 #ifdef __APPLE__
-    nfd2nfc = iconv_open("utf-8", "utf-8-mac");
+    /* The UTF-8-MAC converter may be missing from the system iconv
+     * (macOS 27): iconv_open then returns (iconv_t)-1, and using it
+     * crashed the path cache at startup. Without it, names stay as is. */
+    nfd2nfc = iconv_open("UTF-8", "UTF-8-MAC");
+    if (nfd2nfc == (iconv_t)-1)
+      nfd2nfc = iconv_open("utf-8", "utf-8-mac");
+    if (nfd2nfc == (iconv_t)-1)
+      Debug() << "Path cache: UTF-8-MAC converter unavailable, NFC normalization disabled";
 #endif
   }
 
   ~CacheEnumData() {
 #ifdef __APPLE__
-    iconv_close(nfd2nfc);
+    if (nfd2nfc != (iconv_t)-1)
+      iconv_close(nfd2nfc);
 #endif
   }
 
-  /* Converts in-place */
+  /* Converts in-place; leaves the name untouched if conversion fails */
   void toNFC(char *inout) {
 #ifdef __APPLE__
+    if (nfd2nfc == (iconv_t)-1)
+      return;
+
     size_t srcSize = strlen(inout);
     size_t bufSize = sizeof(buf);
     char *bufPtr = buf;
@@ -386,7 +397,12 @@ struct CacheEnumData {
     /* Reserve room for null terminator */
     --bufSize;
 
-    iconv(nfd2nfc, &inoutPtr, &srcSize, &bufPtr, &bufSize);
+    size_t res = iconv(nfd2nfc, &inoutPtr, &srcSize, &bufPtr, &bufSize);
+    if (res == (size_t)-1 || srcSize != 0) {
+      /* Reset conversion state, keep the original name */
+      iconv(nfd2nfc, NULL, NULL, NULL, NULL);
+      return;
+    }
     /* Null-terminate */
     *bufPtr = 0;
     strcpy(inout, buf);
